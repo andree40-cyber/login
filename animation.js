@@ -3,14 +3,17 @@
       const $ = (id) => document.getElementById(id);
       const pageLoader=$('pageLoader'),loaderStart=performance.now();
       function dismissPageLoader(){
+        if(!pageLoader)return;
         const delay=Math.max(0,600-(performance.now()-loaderStart));
         window.setTimeout(()=>{
           pageLoader.classList.add('is-hidden');
+          pageLoader.setAttribute('aria-hidden','true');
           window.setTimeout(()=>pageLoader.remove(),400);
         },delay);
       }
       if(document.readyState==='complete')dismissPageLoader();
       else window.addEventListener('load',dismissPageLoader,{once:true});
+      window.setTimeout(dismissPageLoader,5000);
       const velocity = $('velocity'), angle = $('angle'), gravity = $('gravity');
       const targetHeight=$('targetHeight'), targetTime=$('targetTime'), fitGraphBtn=$('fitGraphBtn');
       const canvas = $('trajectoryCanvas'), ctx = canvas.getContext('2d');
