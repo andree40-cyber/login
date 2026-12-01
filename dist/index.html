@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#070b19" />
   <meta name="description" content="Simulador adaptable a celulares, tablets, laptops y computadoras con efectos de sonido: ajusta velocidad, ángulo y gravedad para observar la trayectoria de un proyectil." />
   <title>VECTOR LAB — Simulador de Proyectiles</title>
-  <script type="module" crossorigin src="/assets/index-BFHFNvdk.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DYpQK-sP.css">
+  <script type="module" crossorigin src="/assets/index-C0xGJKwq.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DpSIkBjf.css">
 </head>
 <body>
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Cargando VECTOR LAB">
@@ -25,6 +25,10 @@
       <a href="#inicio" class="brand" aria-label="Vector Lab, ir al inicio"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="23" height="23" fill="none"><path d="M5 25L16 4L27 25H5Z" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/><path d="M11 20H21" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg></span> VECTOR<span>LAB</span></a><div class="uni-badge" aria-label="Proyecto de la Universidad Privada San Juan Bautista"><img src="/assets/university-logo-DY4rydjl.png" alt="Logo de la Universidad Privada San Juan Bautista"><div class="uni-badge-text"><strong>UPSJB</strong><span>Universidad Privada San Juan Bautista</span></div></div>
       <div class="nav-links" id="navLinks"><a href="#inicio">Inicio</a><a href="#simulador">Simulador</a><a href="#como-funciona">Cómo funciona</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a></div>
       <a href="#simulador" class="btn btn-primary nav-cta">Empezar a simular <span aria-hidden="true">↗</span></a>
+      <button class="btn btn-ghost dashboard-toggle" id="dashboardToggle" type="button" aria-label="Mi laboratorio" aria-pressed="false" title="Tu laboratorio personal: historial, logros, estadísticas">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="dashboard-badge" aria-live="polite" hidden>0</span>
+      </button>
       <button class="btn btn-ghost theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema" aria-pressed="false" title="Alternar tema claro/oscuro">
         <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -81,7 +85,10 @@
             </div>
             <div class="gravity-label">Prueba en otros mundos</div>
             <fieldset class="presets" aria-label="Gravedad por planeta"><button type="button" class="preset" data-gravity="9.81" aria-pressed="true">🌍 Tierra</button><button type="button" class="preset" data-gravity="3.71" aria-pressed="false">🔴 Marte</button><button type="button" class="preset" data-gravity="1.62" aria-pressed="false">🌙 Luna</button></fieldset>
-            <div class="control-buttons"><button id="launchBtn" type="button" class="btn btn-primary"><span id="launchText">Lanzar proyectil</span></button><button id="resetBtn" type="button" class="btn btn-ghost" title="Reiniciar simulación">↺ Reiniciar</button><div class="speed-wrap"><label for="playbackSpeed">Velocidad de reproducción</label><select id="playbackSpeed" aria-label="Velocidad de reproducción"><option value="0.5">0,5×</option><option value="1" selected>1× Normal</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div><div class="sound-row"><button type="button" id="soundToggle" class="sound-toggle" aria-pressed="true" title="Activar o silenciar efectos de sonido"><span class="sound-icon" id="soundIcon" aria-hidden="true">🔊</span><span id="soundLabel">Sonido activado</span></button><div class="sound-volume"><label for="soundVolume">Volumen</label><input id="soundVolume" type="range" min="0" max="100" step="5" value="65" aria-label="Volumen de los efectos de sonido"></div></div><output class="audio-hint" id="audioHint" aria-live="polite">Efectos: 🚀 despegue · 💨 vuelo · 💥 impacto. Pulsa «Lanzar proyectil» para escucharlos.</output></div>
+            <div class="control-buttons"><button id="launchBtn" type="button" class="btn btn-primary"><span id="launchText">Lanzar proyectil</span></button><button id="resetBtn" type="button" class="btn btn-ghost" title="Reiniciar simulación">↺ Reiniciar</button><button id="shareBtn" type="button" class="btn btn-ghost" title="Compartir experimento" aria-label="Generar enlace para compartir esta configuración">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><path d="M13 19a9 9 0 0 1-9-9"/><path d="M18 5a9 9 0 0 1 9 9"/></svg>
+              <span class="btn-text">Compartir</span>
+            </button><div class="speed-wrap"><label for="playbackSpeed">Velocidad de reproducción</label><select id="playbackSpeed" aria-label="Velocidad de reproducción"><option value="0.5">0,5×</option><option value="1" selected>1× Normal</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div><div class="sound-row"><button type="button" id="soundToggle" class="sound-toggle" aria-pressed="true" title="Activar o silenciar efectos de sonido"><span class="sound-icon" id="soundIcon" aria-hidden="true">🔊</span><span id="soundLabel">Sonido activado</span></button><div class="sound-volume"><label for="soundVolume">Volumen</label><input id="soundVolume" type="range" min="0" max="100" step="5" value="65" aria-label="Volumen de los efectos de sonido"></div></div><output class="audio-hint" id="audioHint" aria-live="polite">Efectos: 🚀 despegue · 💨 vuelo · 💥 impacto. Pulsa «Lanzar proyectil» para escucharlos.</output></div>
           </div>
           <div class="sim-view glass">
             <div class="sim-top"><div><h3>Visualización de trayectoria</h3><p>Movimiento parabólico · sin resistencia del aire</p></div><div class="status-pill" id="simStatus">LISTO PARA LANZAR</div></div>
@@ -173,6 +180,75 @@
       </div>
     </section>
   </main>
+
+  <!-- Dashboard Personal — Historial, Logros, Estadísticas -->
+  <aside class="dashboard-panel" id="dashboardPanel" aria-label="Tu laboratorio personal" role="dialog" aria-modal="true" hidden>
+    <div class="dashboard-backdrop" aria-hidden="true"></div>
+    <div class="dashboard-content">
+      <header class="dashboard-header">
+        <div class="dashboard-title-wrap">
+          <h2>Mi Laboratorio</h2>
+          <p class="dashboard-subtitle">Tu viaje a través de la física</p>
+        </div>
+        <button class="btn btn-ghost dashboard-close" id="dashboardClose" type="button" aria-label="Cerrar laboratorio">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+
+      <nav class="dashboard-tabs" role="tablist" aria-label="Secciones del laboratorio">
+        <button role="tab" class="dashboard-tab active" data-tab="history" aria-selected="true" aria-controls="panel-history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+          <span>Historial</span>
+          <span class="tab-count" id="historyCount">0</span>
+        </button>
+        <button role="tab" class="dashboard-tab" data-tab="achievements" aria-selected="false" aria-controls="panel-achievements">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>Logros</span>
+          <span class="tab-count" id="achievementsCount">0/12</span>
+        </button>
+        <button role="tab" class="dashboard-tab" data-tab="stats" aria-selected="false" aria-controls="panel-stats">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Estadísticas</span>
+        </button>
+      </nav>
+
+      <div class="dashboard-panels">
+        <!-- Historial Panel -->
+        <div role="tabpanel" id="panel-history" class="dashboard-panel-content active" aria-labelledby="tab-history">
+          <div class="panel-header">
+            <h3>Tus experimentos</h3>
+            <div class="panel-actions">
+              <button class="btn btn-ghost" id="clearHistory" type="button">Limpiar todo</button>
+            </div>
+          </div>
+          <div class="history-list" id="historyList" role="list" aria-label="Lista de experimentos">
+            <div class="history-empty">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+              <p>Tu historial está vacío</p>
+              <span>Lanza tu primer proyectil para verlo aquí</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logros Panel -->
+        <div role="tabpanel" id="panel-achievements" class="dashboard-panel-content" aria-labelledby="tab-achievements" hidden>
+          <div class="panel-header">
+            <h3>Logros desbloqueados</h3>
+            <div class="achievement-progress" id="achievementProgress">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <span class="progress-text" id="progressText">0 de 12 logros</span>
+            </div>
+          </div>
+          <div class="achievements-grid" id="achievementsGrid" role="list" aria-label="Lista de logros"></div>
+        </div>
+
+        <!-- Estadísticas Panel -->
+        <div role="tabpanel" id="panel-stats" class="dashboard-panel-content" aria-labelledby="tab-stats" hidden>
+          <div class="stats-grid" id="statsGrid"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <div class="visitor-counter" aria-label="Contador global de visitas">
     <span>Visitas a esta página</span>

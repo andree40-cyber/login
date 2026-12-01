@@ -21,6 +21,13 @@ import { initMagneticButtons } from './magnetic.js';
 import { initThemeToggle } from './theme.js';
 import { initSoundControls, audioEngine } from './audio.js';
 import { respectsReducedMotion } from './utils.js';
+import { initOnboarding } from './onboarding.js';
+import { initConnected } from './connected.js';
+import { initDashboard } from './dashboard.js';
+import { addToHistory, getHistory, removeFromHistory, clearHistory, loadExperiment,
+  getAchievements, getUnlockedCount, getStats, recordLaunch, recordPlanetVisit,
+  recordDirectAdjustment, recordThemeChange, recordShare, getPreferences, setPreference,
+  createShareUrl, parseShareUrl, getSharedExperiments, checkHints, dismissAllHints } from './connected.js';
 
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
@@ -73,6 +80,11 @@ gsap.ticker.lagSmoothing(0);
   initSoundControls();
   hookSimulation();
 
+  // Connected experience (historial, logros, onboarding, hints, dashboard)
+  initConnected();
+  initDashboard();
+  initOnboarding();
+
   console.log('%c🚀 BRUTAL CORE ACTIVO', 'font-size:16px;color:#60e0ff;font-weight:bold');
   console.log('%cThree.js + tsParticles + Lenis + GSAP + Web Audio', 'color:#977aff');
 })();
@@ -82,5 +94,29 @@ window.__BRUTAL_CORE__ = {
   audioEngine,
   lenis,
   gsap,
-  ScrollTrigger
+  ScrollTrigger,
+  triggerLaunchParticles,
+  // Connected experience
+  connected: {
+    addToHistory,
+    getHistory,
+    removeFromHistory,
+    clearHistory,
+    loadExperiment,
+    getAchievements,
+    getUnlockedCount,
+    getStats,
+    recordLaunch,
+    recordPlanetVisit,
+    recordDirectAdjustment,
+    recordThemeChange,
+    recordShare,
+    getPreferences,
+    setPreference,
+    createShareUrl,
+    parseShareUrl,
+    getSharedExperiments,
+    checkHints,
+    dismissAllHints
+  }
 };
