@@ -24,6 +24,9 @@ import { respectsReducedMotion } from './utils.js';
 import { initOnboarding } from './onboarding.js';
 import { initConnected } from './connected.js';
 import { initDashboard } from './dashboard.js';
+import { initPWA } from './pwa.js';
+import { initChallenges } from './challenges.js';
+import { initShortcuts, exportData, importData, createExportButton, createImportButton } from './shortcuts.js';
 import { addToHistory, getHistory, removeFromHistory, clearHistory, loadExperiment,
   getAchievements, getUnlockedCount, getStats, recordLaunch, recordPlanetVisit,
   recordDirectAdjustment, recordThemeChange, recordShare, getPreferences, setPreference,
@@ -85,11 +88,30 @@ gsap.ticker.lagSmoothing(0);
   initDashboard();
   initOnboarding();
 
+  // New: PWA, Challenges, Shortcuts
+  initPWA();
+  initChallenges();
+  initShortcuts();
+
+  // Add export/import buttons to dashboard stats panel
+  setTimeout(() => {
+    const statsGrid = document.getElementById('statsGrid');
+    if (statsGrid) {
+      const exportBtn = createExportButton();
+      const importBtn = createImportButton();
+      statsGrid.appendChild(exportBtn);
+      statsGrid.appendChild(importBtn);
+    }
+  }, 1000);
+
   console.log('%c🚀 BRUTAL CORE ACTIVO', 'font-size:16px;color:#60e0ff;font-weight:bold');
-  console.log('%cThree.js + tsParticles + Lenis + GSAP + Web Audio', 'color:#977aff');
+  console.log('%cThree.js + tsParticles + Lenis + GSAP + Web Audio + PWA + Challenges', 'color:#977aff');
 })();
 
 // Export for debugging
+import { getChallenges, getChallengeProgress } from './challenges.js';
+import { isPWA } from './pwa.js';
+
 window.__BRUTAL_CORE__ = {
   audioEngine,
   lenis,
@@ -118,5 +140,9 @@ window.__BRUTAL_CORE__ = {
     getSharedExperiments,
     checkHints,
     dismissAllHints
-  }
+  },
+  // New exports
+  challenges: { getChallenges, getChallengeProgress },
+  shortcuts: { exportData, importData },
+  pwa: { isPWA }
 };

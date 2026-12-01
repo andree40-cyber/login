@@ -1,0 +1,53 @@
+{
+  "name": "VECTOR LAB — Simulador de Proyectiles",
+  "short_name": "VECTOR LAB",
+  "description": "Laboratorio interactivo de física: simula el vuelo de un proyectil, ajusta variables y descubre la matemática detrás de cada trayectoria.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060a16",
+  "theme_color": "#070b19",
+  "lang": "es",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/assets/images/university-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/hero-rocket.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["education", "science", "simulation"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Simulador",
+      "short_name": "Simular",
+      "description": "Abrir directamente el simulador de proyectiles",
+      "url": "/#simulador",
+      "icons": [{ "src": "/assets/images/hero-rocket.webp", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mi Laboratorio",
+      "short_name": "Laboratorio",
+      "description": "Ver tu historial, logros y estadísticas",
+      "url": "/#dashboard",
+      "icons": [{ "src": "/assets/images/university-logo.png", "sizes": "192x192" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
+}
