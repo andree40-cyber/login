@@ -64,22 +64,24 @@ gsap.ticker.lagSmoothing(0);
   // Initialize theme immediately (before checking reduced motion)
   initThemeToggle();
 
-  if (respectsReducedMotion()) {
+  const reducedMotion = respectsReducedMotion();
+  if (reducedMotion) {
     document.documentElement.classList.add('reduce-motion');
-    return;
   }
 
   // Orden importa: fondo → tarjetas 3D → badge 3D → partículas → animaciones → hooks
-  new Atmosphere();
+  if (!reducedMotion) new Atmosphere();
   initCard3D(respectsReducedMotion);
-  new Valuation3D();
-  await initParticles();
-  initGSAP();
-  initMicroInteractions();
-  initCustomCursor();
-  initHeroParallax(lenis);
+  if (!reducedMotion) new Valuation3D();
+  await initParticles({ reducedMotion });
+  if (!reducedMotion) {
+    initGSAP();
+    initMicroInteractions();
+    initCustomCursor();
+    initHeroParallax(lenis);
+    initMagneticButtons();
+  }
   initReadingProgress(lenis);
-  initMagneticButtons();
   initSoundControls();
   hookSimulation();
 

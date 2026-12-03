@@ -5,53 +5,60 @@
 import { tsParticles } from '@tsparticles/engine';
 import { loadFull } from 'tsparticles';
 
-export async function initParticles() {
+let motionReduced = false;
+
+export async function initParticles({ reducedMotion = false } = {}) {
+  motionReduced = reducedMotion;
   await loadFull(tsParticles);
 
   const container = document.getElementById('tsparticles');
   if (!container) return;
 
-  tsParticles.init({
+  await tsParticles.load({
     id: 'tsparticles',
-    background: { color: 'transparent' },
-    fullScreen: { enable: false },
-    particles: {
-      number: { value: 80, density: { enable: true, area: 800 } },
-      color: { value: ['#60e0ff', '#977aff', '#4af2cc', '#ff6b9d'] },
-      shape: { type: 'circle' },
-      opacity: { value: { min: 0.1, max: 0.5 }, animation: { enable: true, speed: 0.3, sync: false } },
-      size: { value: { min: 1, max: 4 }, animation: { enable: true, speed: 2, sync: false } },
-      links: {
-        enable: true,
-        distance: 120,
-        color: '#60e0ff',
-        opacity: 0.15,
-        width: 1
+    options: {
+      background: { color: 'transparent' },
+      fullScreen: { enable: false },
+      particles: {
+        number: { value: 80, density: { enable: true, area: 800 } },
+        color: { value: ['#60e0ff', '#977aff', '#4af2cc', '#ff6b9d'] },
+        shape: { type: 'circle' },
+        opacity: { value: { min: 0.1, max: 0.5 }, animation: { enable: !reducedMotion, speed: 0.3, sync: false } },
+        size: { value: { min: 1, max: 4 }, animation: { enable: !reducedMotion, speed: 2, sync: false } },
+        links: {
+          enable: true,
+          distance: 120,
+          color: '#60e0ff',
+          opacity: 0.15,
+          width: 1
+        },
+        move: {
+          enable: !reducedMotion,
+          speed: 0.5,
+          direction: 'none',
+          random: true,
+          straight: false,
+          outModes: { default: 'bounce' }
+        }
       },
-      move: {
-        enable: true,
-        speed: 0.5,
-        direction: 'none',
-        random: true,
-        straight: false,
-        outModes: { default: 'bounce' }
-      }
-    },
-    interactivity: {
-      events: {
-        onHover: { enable: true, mode: 'grab' },
-        onClick: { enable: true, mode: 'push' }
+      interactivity: {
+        events: {
+          onHover: { enable: !reducedMotion, mode: 'grab' },
+          onClick: { enable: !reducedMotion, mode: 'push' }
+        },
+        modes: {
+          grab: { distance: 180, links: { opacity: 0.4 } },
+          push: { quantity: 4 }
+        }
       },
-      modes: {
-        grab: { distance: 180, links: { opacity: 0.4 } },
-        push: { quantity: 4 }
-      }
+      detectRetina: true
     },
-    detectRetina: true
   });
 }
 
 export function triggerLaunchParticles() {
+  if (motionReduced) return;
+
   const container = tsParticles.dom()[0];
   if (!container) return;
 
