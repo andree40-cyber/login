@@ -2,21 +2,10 @@
 // TSPARTICLES — Partículas que reaccionan al lanzamiento
 // ============================================================================
 
-// Import the tsparticles bundle which registers loadFull and tsParticles globally
-// Using direct file path to bypass package.json exports restriction
-import '/node_modules/tsparticles/tsparticles.js';
+import { tsParticles } from '@tsparticles/engine';
 import { loadFull } from 'tsparticles';
 
-let _tsParticles = null;
-
-function getTsParticles() {
-  if (_tsParticles) return _tsParticles;
-  _tsParticles = globalThis.tsParticles || globalThis.__tsParticlesInternals?.engine?.tsParticles;
-  return _tsParticles;
-}
-
 export async function initParticles() {
-  const tsParticles = getTsParticles();
   await loadFull(tsParticles);
 
   const container = document.getElementById('tsparticles');
@@ -63,7 +52,6 @@ export async function initParticles() {
 }
 
 export function triggerLaunchParticles() {
-  const tsParticles = getTsParticles();
   const container = tsParticles.dom()[0];
   if (!container) return;
 
