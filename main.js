@@ -1034,6 +1034,219 @@ function triggerLaunchParticles() {
 }
 
 // ============================================================================
+// 3c. WEB AUDIO — Efectos de sonido procedimentales
+// ============================================================================
+class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+    this.volume = 0.65;
+    this.sounds = {};
+    this.init();
+  }
+
+  init() {
+    // Crear AudioContext en la primera interacción del usuario
+    document.addEventListener('click', () => this.ensureContext(), { once: true });
+    document.addEventListener('keydown', () => this.ensureContext(), { once: true });
+  }
+
+  ensureContext() {
+    if (this.ctx) return;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.createSounds();
+  }
+
+  createSounds() {
+    if (!this.ctx) return;
+
+    // Sonido de despegue (rocket launch)
+    this.sounds.launch = () => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(80, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(60, this.ctx.currentTime + 0.8);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(800, this.ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(200, this.ctx.currentTime + 0.8);
+
+      gain.gain.setValueAtTime(0, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.3 * this.volume, this.ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 1.2);
+
+      osc.connect(filter).connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 1.3);
+    };
+
+    // Sonido de vuelo (whoosh)
+    this.sounds.fly = () => {
+      const noise = this.ctx.createBufferSource();
+      const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.5, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < buffer.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.1));
+      }
+      noise.buffer = buffer;
+
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1200, this.ctx.currentTime);
+      filter.Q.value = 2;
+
+      gain.gain.setValueAtTime(0.15 * this.volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+
+      noise.connect(filter).connect(gain).connect(this.ctx.destination);
+      noise.start();
+      noise.stop(this.ctx.currentTime + 0.6);
+    };
+
+    // Sonido de impacto
+    this.sounds.impact = () => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.3);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(300, this.ctx.currentTime);
+
+      gain.gain.setValueAtTime(0.4 * this.volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+
+      osc.connect(filter).connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.5);
+    };
+
+    // Sonido de click UI
+    this.sounds.click = () => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.05);
+
+      gain.gain.setValueAtTime(0.08 * this.volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.1);
+    };
+
+    // Sonido de hover
+    this.sounds.hover = () => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1000, this.ctx.currentTime + 0.05);
+
+      gain.gain.setValueAtTime(0.04 * this.volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.08);
+    };
+
+    // Sonido de slider change
+    this.sounds.slide = () => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+
+      gain.gain.setValueAtTime(0.03 * this.volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.05);
+    };
+
+    // Sonido de éxito (trayectoria completada)
+    this.sounds.success = () => {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, this.ctx.currentTime + i * 0.08);
+        gain.gain.linearRampToValueAtTime(0.12 * this.volume, this.ctx.currentTime + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.08 + 0.3);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + i * 0.08);
+        osc.stop(this.ctx.currentTime + i * 0.08 + 0.4);
+      });
+    };
+  }
+
+  play(name) {
+    if (!this.enabled || !this.ctx || !this.sounds[name]) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    try {
+      this.sounds[name]();
+    } catch (e) {
+      console.warn('Audio playback failed:', e);
+    }
+  }
+
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    const btn = document.getElementById('soundToggle');
+    const icon = document.getElementById('soundIcon');
+    const label = document.getElementById('soundLabel');
+    if (btn) btn.setAttribute('aria-pressed', enabled);
+    if (icon) icon.textContent = enabled ? '🔊' : '🔇';
+    if (label) label.textContent = enabled ? 'Sonido activado' : 'Sonido desactivado';
+  }
+
+  setVolume(vol) {
+    this.volume = Math.max(0, Math.min(1, vol / 100));
+  }
+}
+
+// Instancia global
+const audioEngine = new AudioEngine();
+
+// Conectar controles de sonido existentes
+function initSoundControls() {
+  const toggle = document.getElementById('soundToggle');
+  const volume = document.getElementById('soundVolume');
+
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      audioEngine.setEnabled(!audioEngine.enabled);
+    });
+  }
+
+  if (volume) {
+    volume.addEventListener('input', () => {
+      audioEngine.setVolume(volume.value);
+    });
+    // Set initial volume
+    audioEngine.setVolume(volume.value);
+  }
+}
+
+// ============================================================================
 // 4. GSAP — Coreografías con personalidad
 // ============================================================================
 function initGSAP() {
@@ -1133,6 +1346,7 @@ function hookSimulation() {
           window.dispatchEvent(new CustomEvent('sim-launch'));
           triggerLaunchParticles();
           graphWrap?.classList.add('is-active');
+          audioEngine.play('launch');
 
           // Screen shake sutil
           gsap.to('.hero-art', {
@@ -1143,6 +1357,9 @@ function hookSimulation() {
             yoyo: true,
             ease: 'rough({strength: 1, points: 10, taper: "out", randomize: true})'
           });
+
+          // Play fly sound after launch
+          setTimeout(() => audioEngine.play('fly'), 300);
         } else {
           graphWrap?.classList.remove('is-active');
         }
@@ -1154,6 +1371,27 @@ function hookSimulation() {
         window.resetAnimation = function(...args) {
           originalReset.apply(this, args);
           graphWrap?.classList.remove('is-active');
+          audioEngine.play('impact');
+        };
+      }
+
+      // Detectar completación de trayectoria (cuando progress llega a 1)
+      let lastProgress = 0;
+      const originalRender2 = window.render;
+      if (originalRender2) {
+        window.render = function(...args) {
+          originalRender2.apply(this, args);
+          const parseNum = (str) => parseFloat((str || '0').replace(',', '.'));
+          const progress = parseNum(document.getElementById('liveTime')?.textContent) /
+                          parseNum(document.getElementById('timeResult')?.textContent);
+          if (!isNaN(progress) && progress > 0) {
+            window.dispatchEvent(new CustomEvent('sim-progress', { detail: { progress } }));
+            // Play success sound when trajectory completes
+            if (lastProgress < 1 && progress >= 1) {
+              audioEngine.play('success');
+            }
+            lastProgress = progress;
+          }
         };
       }
 
@@ -1178,14 +1416,19 @@ function hookSimulation() {
 // 6. MICRO-INTERACCIONES VISCERALES
 // ============================================================================
 function initMicroInteractions() {
-  // Botones — feedback táctil
+  // Botones — feedback táctil + sonido
   document.querySelectorAll('.btn').forEach(btn => {
     btn.addEventListener('mousedown', () => gsap.to(btn, { scale: 0.96, duration: 0.1 }));
-    btn.addEventListener('mouseup', () => gsap.to(btn, { scale: 1, duration: 0.2, ease: 'back.out(3)' }));
+    btn.addEventListener('mouseup', () => {
+      gsap.to(btn, { scale: 1, duration: 0.2, ease: 'back.out(3)' });
+      audioEngine.play('click');
+    });
     btn.addEventListener('mouseleave', () => gsap.to(btn, { scale: 1, duration: 0.2 }));
+    btn.addEventListener('mouseenter', () => audioEngine.play('hover'));
   });
 
-  // Cards — tilt 3D sutil
+  // Cards — tilt 3D sutil + sonido hover
+  let cardHoverTimeout = null;
   document.querySelectorAll('.how-card, .result-card, .member-card').forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
@@ -1199,12 +1442,18 @@ function initMicroInteractions() {
         ease: 'power2.out'
       });
     });
+    card.addEventListener('mouseenter', () => {
+      if (!cardHoverTimeout) {
+        audioEngine.play('hover');
+        cardHoverTimeout = setTimeout(() => cardHoverTimeout = null, 300);
+      }
+    });
     card.addEventListener('mouseleave', () =>
       gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' })
     );
   });
 
-  // Sliders — glow al arrastrar
+  // Sliders — glow al arrastrar + sonido
   document.querySelectorAll('input[type="range"]').forEach(slider => {
     slider.addEventListener('input', () => {
       const thumb = slider.querySelector('::-webkit-slider-thumb') || slider;
@@ -1213,6 +1462,11 @@ function initMicroInteractions() {
       slider._glowTimeout = setTimeout(() =>
         gsap.to(slider, { boxShadow: 'none', duration: 0.5 }), 300
       );
+      // Throttle slide sound
+      if (!slider._slideSoundTimeout) {
+        audioEngine.play('slide');
+        slider._slideSoundTimeout = setTimeout(() => slider._slideSoundTimeout = null, 100);
+      }
     });
   });
 
@@ -1389,9 +1643,49 @@ function respectsReducedMotion() {
 }
 
 // ============================================================================
+// 9. THEME TOGGLE — Dark/Light mode
+// ============================================================================
+function initThemeToggle() {
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+
+  // Load saved theme or detect system preference
+  const savedTheme = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+
+  document.documentElement.setAttribute('data-theme', initialTheme);
+  toggle.setAttribute('aria-pressed', initialTheme === 'dark');
+
+  toggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    toggle.setAttribute('aria-pressed', newTheme === 'dark');
+
+    // Trigger custom event for other components
+    window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: newTheme } }));
+  });
+
+  // Listen for system theme changes
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem('theme')) {
+      const newTheme = e.matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      toggle.setAttribute('aria-pressed', newTheme === 'dark');
+    }
+  });
+}
+
+// ============================================================================
 // INIT — Orquestación
 // ============================================================================
 (async function init() {
+  // Initialize theme immediately (before checking reduced motion)
+  initThemeToggle();
+
   if (respectsReducedMotion()) {
     document.documentElement.classList.add('reduce-motion');
     return;
@@ -1400,7 +1694,6 @@ function respectsReducedMotion() {
   // Orden importa: fondo → tarjetas 3D → badge 3D → partículas → animaciones → hooks
   new Atmosphere();
   initCard3D();
-  new Valuation3D();
   await initParticles();
   initGSAP();
   initMicroInteractions();
@@ -1408,6 +1701,7 @@ function respectsReducedMotion() {
   initHeroParallax();
   initReadingProgress();
   initMagneticButtons();
+  initSoundControls();
   hookSimulation();
 
   console.log('%c🚀 BRUTAL CORE ACTIVO', 'font-size:16px;color:#60e0ff;font-weight:bold');
